@@ -31,7 +31,7 @@ public class ProxyNetWrapper(ProxyService proxyService) : INetWrapper
     public Tuple<string, string, string> GetClientSerialExtraAndVersion(ulong binaryAddress)
     {
         return new Tuple<string, string, string>(
-            Guid.NewGuid().ToString(),
+            Guid.NewGuid().ToString("N").ToUpperInvariant(),
             binaryAddress.ToString(),
             "1.6.0-001"
         );

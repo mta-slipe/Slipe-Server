@@ -20,7 +20,9 @@ public class LightTestNetWrapper : INetWrapper
 {
     private readonly ConcurrentStack<SendPacketCall> sentPackets = [];
 
-    public Tuple<string, string, string> GetClientSerialExtraAndVersion(ulong binaryAddress) => new("TEST-SERIAL", "TEST-EXTRA", "TEST-VERSION");
+    public string ClientSerial { get; set; } = "7815696ECBF1C96E6894B779456D330E";
+
+    public Tuple<string, string, string> GetClientSerialExtraAndVersion(ulong binaryAddress) => new(this.ClientSerial, "TEST-EXTRA", "TEST-VERSION");
     public IPAddress GetPlayerIp(ulong binaryAddress) => IPAddress.Any;
     public void ResendModPackets(ulong binaryAddress) { }
     public void ResendPlayerACInfo(ulong binaryAddress) {}

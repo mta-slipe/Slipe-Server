@@ -8,7 +8,7 @@ public static partial class StringExtensions
     private static partial Regex ColorCodeRegex();
     [GeneratedRegex("^[!-~]{1,22}$")]
     private static partial Regex NickNameRegex();
-    [GeneratedRegex("^[A-F0-9]{32}$")]
+    [GeneratedRegex(@"^[A-F0-9]{32}\z")]
     private static partial Regex SerialRegex();
 
     /// <summary>
