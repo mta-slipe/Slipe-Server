@@ -6,6 +6,7 @@ using SlipeServer.Scripting;
 using SlipeServer.Server;
 using SlipeServer.Server.Bans;
 using SlipeServer.Server.Clients;
+using SlipeServer.Server.Extensions;
 using SlipeServer.Server.PacketHandling.Handlers;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -15,7 +16,7 @@ namespace SlipeServer.DropInReplacement.PacketHandlers;
 
 /// <summary>
 /// Replaces <see cref="SlipeServer.Server.PacketHandling.Handlers.Connection.JoinDataPacketHandler"/>.
-/// After password and ban validation, fires <c>onPlayerConnect</c> (source = root) so Lua scripts
+/// After password, serial (if enabled) and ban validation, fires <c>onPlayerConnect</c> (source = root) so Lua scripts
 /// can call <c>cancelEvent(true, "reason")</c> to refuse the connection with a custom message.
 /// </summary>
 public class ScriptingJoinDataPacketHandler(
@@ -40,6 +41,12 @@ public class ScriptingJoinDataPacketHandler(
 
         client.FetchSerial();
         client.FetchIp();
+        if (server.Configuration.IsSerialVerificationEnabled && (client.Serial == null || !client.Serial.IsValidSerial()))
+        {
+            client.SendPacket(new PlayerDisconnectPacket(PlayerDisconnectType.SERIAL_VERIFICATION));
+            return;
+        }
+
         if (banRepository.IsIpOrSerialBanned(client.Serial, client.IPAddress, out var ban))
         {
             var reason = ban?.Serial != null ? PlayerDisconnectType.BANNED_SERIAL : PlayerDisconnectType.BANNED_IP;

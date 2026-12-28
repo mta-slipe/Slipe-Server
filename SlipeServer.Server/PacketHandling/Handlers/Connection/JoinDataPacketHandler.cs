@@ -4,6 +4,7 @@ using SlipeServer.Packets.Definitions.Lua.ElementRpc.Element;
 using SlipeServer.Packets.Enums;
 using SlipeServer.Server.Bans;
 using SlipeServer.Server.Clients;
+using SlipeServer.Server.Extensions;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -29,6 +30,12 @@ public class JoinDataPacketHandler(IMtaServer mtaServer, IBanRepository banRepos
 
         client.FetchSerial();
         client.FetchIp();
+        if (mtaServer.Configuration.IsSerialVerificationEnabled && (client.Serial == null || !client.Serial.IsValidSerial()))
+        {
+            client.SendPacket(new PlayerDisconnectPacket(PlayerDisconnectType.SERIAL_VERIFICATION));
+            return;
+        }
+
         if (banRepository.IsIpOrSerialBanned(client.Serial, client.IPAddress, out var ban))
         {
             var reason = ban?.Serial != null ? PlayerDisconnectType.BANNED_SERIAL : PlayerDisconnectType.BANNED_IP;

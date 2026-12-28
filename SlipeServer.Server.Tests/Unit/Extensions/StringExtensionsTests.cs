@@ -31,6 +31,7 @@ public class StringExtensionsTests
     [InlineData("7815696ECBF1C96E6894B779456D330E", true)]
     [InlineData("7815696ECBF1C96E6894B779456D330EE", false)]
     [InlineData("7815696ECBF1C96E6894B779456D330", false)]
+    [InlineData("7815696ECBF1C96E6894B779456D330E\n", false)]
     [Theory]
     public void TestIsValidSerialExtension(string input, bool isValid)
     {

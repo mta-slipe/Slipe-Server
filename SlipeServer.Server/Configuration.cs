@@ -150,6 +150,12 @@ public class Configuration
     public string MinVersion { get; set; } = "1.6.0-9.23776";
 
     /// <summary>
+    /// Sets whether players without a valid MTA serial (32 characters, 0-9 and A-F) are refused when joining.
+    /// Disabled by default. Only enable this if your networking implementation provides MTA serials.
+    /// </summary>
+    public bool IsSerialVerificationEnabled { get; set; } = false;
+
+    /// <summary>
     /// Weapon ids that will triggered bullet sync packets to be sent to the server.
     /// </summary>
     public WeaponId[] BulletSyncEnabledWeapons { get; set; } = new WeaponId[] {
