@@ -40,7 +40,7 @@ public class JoinDataPacketHandlerTests
     [InlineData("7815696ECBF1C96E6894B779456D330G")]
     public void HandlePacket_InvalidSerial_DisconnectsWithSerialVerification(string? serial)
     {
-        var server = new TestingServer();
+        var server = new TestingServer(new Configuration { IsSerialVerificationEnabled = true });
 
         var player = SendJoinData(server, serial);
 
@@ -53,7 +53,7 @@ public class JoinDataPacketHandlerTests
     [Fact]
     public void HandlePacket_ValidSerial_CompletesJoin()
     {
-        var server = new TestingServer();
+        var server = new TestingServer(new Configuration { IsSerialVerificationEnabled = true });
 
         var player = SendJoinData(server, ValidSerial);
 
@@ -65,9 +65,9 @@ public class JoinDataPacketHandlerTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("not-a-serial")]
-    public void HandlePacket_InvalidSerialWithVerificationDisabled_CompletesJoin(string? serial)
+    public void HandlePacket_InvalidSerialWithDefaultConfiguration_CompletesJoin(string? serial)
     {
-        var server = new TestingServer(new Configuration { IsSerialVerificationEnabled = false });
+        var server = new TestingServer();
 
         var player = SendJoinData(server, serial);
 

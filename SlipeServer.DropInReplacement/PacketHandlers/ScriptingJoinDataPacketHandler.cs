@@ -16,7 +16,7 @@ namespace SlipeServer.DropInReplacement.PacketHandlers;
 
 /// <summary>
 /// Replaces <see cref="SlipeServer.Server.PacketHandling.Handlers.Connection.JoinDataPacketHandler"/>.
-/// After password, serial and ban validation, fires <c>onPlayerConnect</c> (source = root) so Lua scripts
+/// After password, serial (if enabled) and ban validation, fires <c>onPlayerConnect</c> (source = root) so Lua scripts
 /// can call <c>cancelEvent(true, "reason")</c> to refuse the connection with a custom message.
 /// </summary>
 public class ScriptingJoinDataPacketHandler(

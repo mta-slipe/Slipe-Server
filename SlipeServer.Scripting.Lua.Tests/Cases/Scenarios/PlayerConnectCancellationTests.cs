@@ -123,6 +123,7 @@ public class PlayerConnectCancellationTests
             .Setup(x => x.IsIpOrSerialBanned(It.IsAny<string?>(), It.IsAny<IPAddress?>(), out outBan))
             .Returns(false);
         ((LightTestNetWrapper)player.Client.NetWrapper!).ClientSerial = "";
+        sut.Configuration.IsSerialVerificationEnabled = true;
 
         sut.RunLuaScript("""
             addEventHandler("onPlayerConnect", root, function(name, ip, serial, version)
@@ -143,7 +144,7 @@ public class PlayerConnectCancellationTests
 
     [Theory]
     [ScriptingAutoDomainData(false)]
-    public void InvalidSerial_WithVerificationDisabled_AllowsJoin(
+    public void InvalidSerial_WithDefaultConfiguration_AllowsJoin(
         [Frozen] Mock<IBanRepository> banRepositoryMock,
         LightTestPlayer player,
         TestPacketContext context,
@@ -154,7 +155,6 @@ public class PlayerConnectCancellationTests
             .Setup(x => x.IsIpOrSerialBanned(It.IsAny<string?>(), It.IsAny<IPAddress?>(), out outBan))
             .Returns(false);
         ((LightTestNetWrapper)player.Client.NetWrapper!).ClientSerial = "";
-        sut.Configuration.IsSerialVerificationEnabled = false;
 
         var handler = CreateHandler(sut, banRepositoryMock.Object);
         handler.HandlePacket(player.Client, new PlayerJoinDataPacket());
