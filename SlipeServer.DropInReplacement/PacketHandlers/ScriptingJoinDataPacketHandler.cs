@@ -41,7 +41,7 @@ public class ScriptingJoinDataPacketHandler(
 
         client.FetchSerial();
         client.FetchIp();
-        if (client.Serial == null || !client.Serial.IsValidSerial())
+        if (server.Configuration.IsSerialVerificationEnabled && (client.Serial == null || !client.Serial.IsValidSerial()))
         {
             client.SendPacket(new PlayerDisconnectPacket(PlayerDisconnectType.SERIAL_VERIFICATION));
             return;

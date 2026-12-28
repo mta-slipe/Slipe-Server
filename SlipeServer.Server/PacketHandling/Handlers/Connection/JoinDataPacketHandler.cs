@@ -30,7 +30,7 @@ public class JoinDataPacketHandler(IMtaServer mtaServer, IBanRepository banRepos
 
         client.FetchSerial();
         client.FetchIp();
-        if (client.Serial == null || !client.Serial.IsValidSerial())
+        if (mtaServer.Configuration.IsSerialVerificationEnabled && (client.Serial == null || !client.Serial.IsValidSerial()))
         {
             client.SendPacket(new PlayerDisconnectPacket(PlayerDisconnectType.SERIAL_VERIFICATION));
             return;

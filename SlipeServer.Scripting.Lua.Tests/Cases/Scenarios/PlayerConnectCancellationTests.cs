@@ -140,4 +140,26 @@ public class PlayerConnectCancellationTests
             new PlayerDisconnectPacket(PlayerDisconnectType.SERIAL_VERIFICATION).Write());
         context.GetPacketCount(PacketId.PACKET_ID_SERVER_JOIN_COMPLETE, player).Should().Be(0);
     }
+
+    [Theory]
+    [ScriptingAutoDomainData(false)]
+    public void InvalidSerial_WithVerificationDisabled_AllowsJoin(
+        [Frozen] Mock<IBanRepository> banRepositoryMock,
+        LightTestPlayer player,
+        TestPacketContext context,
+        IMtaServer sut)
+    {
+        Ban? outBan = null;
+        banRepositoryMock
+            .Setup(x => x.IsIpOrSerialBanned(It.IsAny<string?>(), It.IsAny<IPAddress?>(), out outBan))
+            .Returns(false);
+        ((LightTestNetWrapper)player.Client.NetWrapper!).ClientSerial = "";
+        sut.Configuration.IsSerialVerificationEnabled = false;
+
+        var handler = CreateHandler(sut, banRepositoryMock.Object);
+        handler.HandlePacket(player.Client, new PlayerJoinDataPacket());
+
+        context.GetPacketCount(PacketId.PACKET_ID_SERVER_JOIN_COMPLETE, player).Should().Be(1);
+        context.GetPacketCount(PacketId.PACKET_ID_SERVER_DISCONNECTED, player).Should().Be(0);
+    }
 }

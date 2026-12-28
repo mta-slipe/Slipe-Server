@@ -120,6 +120,10 @@ public class XmlConfigurationProvider : IConfigurationProvider
                     this.Configuration.IsVoiceEnabled = bool.Parse(node.InnerText);
                     break;
 
+                case "IsSerialVerificationEnabled":
+                    this.Configuration.IsSerialVerificationEnabled = bool.Parse(node.InnerText);
+                    break;
+
                 case "resource":
                     startupResources.Add(new StartupResource
                     {

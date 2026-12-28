@@ -9,6 +9,7 @@ using SlipeServer.Server.PacketHandling.Handlers.Connection;
 using SlipeServer.Server.TestTools;
 using System;
 using System.Linq;
+using System.Net;
 using Xunit;
 
 namespace SlipeServer.Server.Tests.Integration.PacketHandlers;
@@ -17,7 +18,7 @@ public class JoinDataPacketHandlerTests
 {
     private const string ValidSerial = "7815696ECBF1C96E6894B779456D330E";
 
-    private static Player SendJoinData(TestingServer server, string? serial)
+    private static Player SendJoinData(TestingServer server, string? serial, IBanRepository? banRepository = null)
     {
         var player = server.AddFakePlayer();
         server.NetWrapperMock
@@ -25,7 +26,7 @@ public class JoinDataPacketHandlerTests
             .Returns(new Tuple<string, string, string>(serial!, "", "1.6.0-9.22279.0"));
         server.ResetPacketCountVerification();
 
-        new JoinDataPacketHandler(server, Mock.Of<IBanRepository>())
+        new JoinDataPacketHandler(server, banRepository ?? Mock.Of<IBanRepository>())
             .HandlePacket(player.Client, new PlayerJoinDataPacket());
 
         return player;
@@ -58,5 +59,35 @@ public class JoinDataPacketHandlerTests
 
         server.GetSentPackets(player).Select(x => x.PacketId)
             .Should().Equal(PacketId.PACKET_ID_SERVER_JOIN_COMPLETE);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-a-serial")]
+    public void HandlePacket_InvalidSerialWithVerificationDisabled_CompletesJoin(string? serial)
+    {
+        var server = new TestingServer(new Configuration { IsSerialVerificationEnabled = false });
+
+        var player = SendJoinData(server, serial);
+
+        server.GetSentPackets(player).Select(x => x.PacketId)
+            .Should().Equal(PacketId.PACKET_ID_SERVER_JOIN_COMPLETE);
+    }
+
+    [Fact]
+    public void HandlePacket_BannedPlayerWithVerificationDisabled_DisconnectsWithBan()
+    {
+        var server = new TestingServer(new Configuration { IsSerialVerificationEnabled = false });
+        Ban? ban = null;
+        var banRepository = new Mock<IBanRepository>();
+        banRepository
+            .Setup(x => x.IsIpOrSerialBanned(It.IsAny<string?>(), It.IsAny<IPAddress?>(), out ban))
+            .Returns(true);
+
+        var player = SendJoinData(server, "", banRepository.Object);
+
+        var expectedData = new PlayerDisconnectPacket(PlayerDisconnectType.BANNED_IP, "Unknown").Write();
+        server.GetSentPackets(player).Should().ContainSingle().Which.Data.Should().Equal(expectedData);
     }
 }
